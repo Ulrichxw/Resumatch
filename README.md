@@ -11,7 +11,6 @@
 Using the information stored in their profiles, applicants can generate customized resumes tailored to specific job positions through the Gemini API. The system also recommends job vacancies based on their qualifications and skills.
 
 Additionally, employers can publish job openings and manage applications, while administrators review and approve job postings before they become available to applicants.
-
 ---
 
 ## **⚠️ II. Problem Being Addressed**
