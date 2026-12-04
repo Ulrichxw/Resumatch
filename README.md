@@ -160,6 +160,172 @@ The project aims to:
 
 ---
 
+### **🗂 Class Diagram**
+
+The following UML class diagram shows the main classes of ResuMatch and how they relate to one another.
+
+```mermaid
+%%{init: {"flowchart": {"curve": "linear"}}}%%
+classDiagram
+    direction TB
+
+    class ApiHandler {
+        <<abstract>>
+        #DataStore store
+        #SessionManager sessions
+        #requiredUser() Class
+        #respond(Request) Object
+        +handle(HttpExchange) void
+    }
+
+    class AuthHandler {
+        #respond(Request) Object
+    }
+
+    class ApplicantHandler {
+        -MatchEngine matchEngine
+        -GeminiClient gemini
+        #requiredUser() Class
+        #respond(Request) Object
+        +handle(HttpExchange) void
+    }
+
+    class EmployerHandler {
+        #respond(Request) Object
+    }
+
+    class AdminHandler {
+        #respond(Request) Object
+    }
+
+    class DataStore {
+        -List~User~ users
+        -List~JobPosting~ jobs
+        -List~JobApplication~ applications
+        -Map resumes
+        #requiredUser() Class
+        #respond(Request) Object
+        +handle(HttpExchange) void
+    }
+
+    class MatchEngine {
+        -List~MatchRule~ rules
+        +totalScore(Applicant, JobPosting) double
+        +breakdown(Applicant, JobPosting) Map
+    }
+
+    class GeminiClient {
+        +writeResume(Applicant, JobPosting) String
+    }
+
+    class MatchRule {
+        <<interface>>
+        +getName() String
+        +getWeight() double
+        +score(Applicant, JobPosting) double
+    }
+
+    class SkillsRule {
+        +score(Applicant, JobPosting) double
+    }
+    class ExperienceRule {
+        +score(Applicant, JobPosting) double
+    }
+    class EducationRule {
+        +score(Applicant, JobPosting) double
+    }
+    class CertificationRule {
+        +score(Applicant, JobPosting) double
+    }
+    class ProjectRule {
+        +score(Applicant, JobPosting) double
+    }
+
+    class User {
+        <<abstract>>
+        -int id
+        -String name
+        -String email
+        -String passwordHash
+        #requiredUser() Class
+        #respond(Request) Object
+        +handle(HttpExchange) void
+    }
+
+    class Admin {
+        +getRoleName() String
+    }
+
+    class Employer {
+        -String companyName
+        +getRoleName() String
+    }
+
+    class Applicant {
+        -String degree
+        -String skills
+        -String experience
+        -String certifications
+        -String projects
+        +updateProfile(...) void
+        +isProfileComplete() boolean
+        +getRoleName() String
+    }
+
+    class JobPosting {
+        -int id
+        -String title
+        -String requiredSkills
+        -LocalDate deadline
+        -Status status
+        +approve() void
+        +reject() void
+        +close() void
+        +isOpen() boolean
+    }
+
+    class JobApplication {
+        -int id
+        -String resumeText
+        -Status status
+        +accept() void
+        +reject() void
+    }
+
+    %% Handler hierarchy
+    ApiHandler <|-- AuthHandler
+    ApiHandler <|-- ApplicantHandler
+    ApiHandler <|-- EmployerHandler
+    ApiHandler <|-- AdminHandler
+    ApiHandler <|-- DataStore
+
+    %% Applicant handler dependencies
+    ApplicantHandler --> MatchEngine
+    ApplicantHandler --> GeminiClient
+
+    %% Match rules
+    MatchEngine --> MatchRule : uses
+    MatchRule <|.. SkillsRule
+    MatchRule <|.. ExperienceRule
+    MatchRule <|.. EducationRule
+    MatchRule <|.. CertificationRule
+    MatchRule <|.. ProjectRule
+
+    %% User hierarchy
+    User <|-- Admin
+    User <|-- Employer
+    User <|-- Applicant
+
+    %% Data store
+    DataStore --> User
+    DataStore --> JobApplication
+
+    %% Domain relationships
+    Employer --> JobPosting : posts
+    JobApplication --> JobPosting : for
+    Applicant --> JobApplication : applies
+```
+
 ## **🚀 IX. Instructions for Running the Program**
 
 ### **Prerequisites**
